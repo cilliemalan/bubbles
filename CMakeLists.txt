@@ -14,6 +14,11 @@ endif()
 option(BUBBLES_BUILD_TESTS "Build the unit tests" ${BUBBLES_NATIVE})
 option(BUBBLES_BUILD_TOOLS "Build the asset generation tool" ${BUBBLES_NATIVE})
 
+if(MINGW)
+    # Link the C++ runtime statically so the .exe needs no toolchain DLLs.
+    add_link_options(-static)
+endif()
+
 include(cmake/Dependencies.cmake)
 
 # Game rules: no raylib, no Box2D, so they can be tested without a window.

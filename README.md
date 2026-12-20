@@ -7,7 +7,7 @@ Pop as many bubbles as you can!
 - **Free play** — no timer, no score, no game over. For young children.
 - **Timed mode** — pop bubbles to add time and score points. The faster you pop, the faster the bubbles come and the more each one is worth.
 
-Built with C++20, [raylib](https://www.raylib.com/) and [Box2D](https://box2d.org/). Runs on Linux and the web today; Windows and Android are planned.
+Built with C++20, [raylib](https://www.raylib.com/) and [Box2D](https://box2d.org/). Runs on Linux, Windows and the web today; Android is planned.
 
 ## Building
 
@@ -23,6 +23,18 @@ cmake --build --preset linux
 ctest --preset linux        # unit tests for the game rules
 build/linux/bubbles
 ```
+
+### Windows (cross-compiled from Linux)
+
+You need a MinGW-w64 toolchain: either [llvm-mingw](https://github.com/mstorsjo/llvm-mingw/releases) unpacked to `~/.local/opt/llvm-mingw` (or wherever `LLVM_MINGW_ROOT` points), or your distribution's `mingw-w64` package.
+
+```sh
+cmake --preset windows
+cmake --build --preset windows
+ctest --preset windows      # needs Wine
+```
+
+This produces `build/windows/bubbles.exe`, which needs no extra DLLs. Ship it together with the `assets` folder next to it.
 
 ### Web
 
