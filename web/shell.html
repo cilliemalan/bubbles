@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Bubbles</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #7fb6e6;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      /* No scrolling, zooming or text selection when a child taps quickly. */
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+    #loading {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: 600 1.5rem system-ui, sans-serif;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading">Loading…</div>
+  <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+  <script>
+    var Module = {
+      canvas: document.getElementById('canvas'),
+      setStatus: function (text) {
+        if (!text) document.getElementById('loading').style.display = 'none';
+      },
+    };
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>
