@@ -83,3 +83,8 @@ void Audio::pop(float pitch) {
 }
 
 void Audio::chime() { PlaySound(chime_); }
+
+void Audio::setMuted(bool muted) {
+    muted_ = muted;
+    SetMasterVolume(muted ? 0.0f : 1.0f);
+}

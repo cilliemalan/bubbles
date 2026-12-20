@@ -61,6 +61,30 @@ void replayIcon(Vector2 centre, float radius, Color color) {
              polar(tip, head * 1.1f, 30.0f + 270.0f), color);
 }
 
+// A loudspeaker, with sound waves coming out of it or a cross when muted.
+void speakerIcon(Vector2 centre, float radius, bool muted, Color color) {
+    const float s = radius * 0.5f;
+    const float line = radius * 0.12f;
+    const Vector2 cone = {centre.x - s * 0.35f, centre.y};  // where the cone meets the box
+    DrawRectangleRec({cone.x - s * 0.6f, cone.y - s * 0.38f, s * 0.62f, s * 0.76f}, color);
+    triangle(cone, {cone.x + s * 0.6f, cone.y - s * 0.95f}, {cone.x + s * 0.6f, cone.y + s * 0.95f},
+             color);
+    triangle({cone.x, cone.y - s * 0.38f}, {cone.x, cone.y + s * 0.38f},
+             {cone.x + s * 0.6f, cone.y - s * 0.95f}, color);
+    triangle({cone.x, cone.y + s * 0.38f}, {cone.x + s * 0.6f, cone.y + s * 0.95f},
+             {cone.x + s * 0.6f, cone.y - s * 0.95f}, color);
+    if (muted) {
+        const Vector2 cross = {centre.x + s * 0.85f, centre.y};
+        const float arm = s * 0.38f;
+        DrawLineEx({cross.x - arm, cross.y - arm}, {cross.x + arm, cross.y + arm}, line, color);
+        DrawLineEx({cross.x - arm, cross.y + arm}, {cross.x + arm, cross.y - arm}, line, color);
+    } else {
+        for (float wave : {0.75f, 1.25f}) {
+            DrawRing(cone, s * wave - line * 0.5f, s * wave + line * 0.5f, -38.0f, 38.0f, 24, color);
+        }
+    }
+}
+
 }  // namespace
 
 bool App::Button::contains(Vector2 point) const {
@@ -73,6 +97,7 @@ App::App()
     : session_(rules::Mode::FreePlay, 1),
       seedState_(static_cast<std::uint64_t>(std::time(nullptr))) {
     bestScore_ = loadBestScore();
+    audio_.setMuted(loadMuted());
     goToStart();
 }
 
@@ -115,6 +140,12 @@ float App::pixelsPerFieldUnit() const { return unit() / Field::kUnitsPerScreen; 
 App::Button App::homeButton() const {
     const float radius = std::max(22.0f, unit() * 0.03f);
     return {{radius * 1.4f, radius * 1.4f}, radius};
+}
+
+App::Button App::muteButton() const {
+    // Top right, mirroring the home button.
+    const Button home = homeButton();
+    return {{static_cast<float>(GetScreenWidth()) - home.centre.x, home.centre.y}, home.radius};
 }
 
 App::Button App::freePlayButton() const {
@@ -173,6 +204,12 @@ void App::update(float dt, const Input& input) {
                 if (timedButton().contains(tap)) {
                     start(rules::Mode::Timed);
                     return;
+                }
+                if (muteButton().contains(tap)) {
+                    audio_.setMuted(!audio_.muted());
+                    saveMuted(audio_.muted());
+                    if (!audio_.muted()) audio_.pop(1.0f);  // lets the player hear it is back on
+                    continue;
                 }
                 popAt(tap);  // the bubbles behind the buttons pop too
             }
@@ -392,6 +429,11 @@ void App::drawStartScreen() {
         DrawRing(button.centre, radius * 1.04f, radius * 1.10f, 0.0f, 360.0f, 72, Fade(WHITE, 0.85f));
     }
     clockIcon(timed.centre, timed.radius * 0.5f, Fade(WHITE, 0.92f));
+
+    // Mute button, top right.
+    const Button mute = muteButton();
+    DrawCircleV(mute.centre, mute.radius, Fade(BLACK, 0.28f));
+    speakerIcon(mute.centre, mute.radius, audio_.muted(), Fade(WHITE, 0.9f));
 }
 
 void App::drawGameOver() {

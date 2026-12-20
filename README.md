@@ -7,6 +7,8 @@ Pop as many bubbles as you can!
 - **Free play** — no timer, no score, no game over. For young children.
 - **Timed mode** — pop bubbles to add time and score points. The faster you pop, the faster the bubbles come and the more each one is worth.
 
+The speaker button at the top right of the start screen turns the sounds off and on. The game remembers the choice.
+
 Built with C++20, [raylib](https://www.raylib.com/) and [Box2D](https://box2d.org/). Runs on Linux, Windows, Android and the web.
 
 ## Building

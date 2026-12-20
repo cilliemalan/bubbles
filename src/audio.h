@@ -16,10 +16,15 @@ public:
     void pop(float pitch);
     void chime();  // extra sparkle for a rainbow bubble
 
+    // A muted game makes no sound at all.
+    void setMuted(bool muted);
+    bool muted() const { return muted_; }
+
 private:
     static constexpr int kVoices = 8;  // pops that can overlap
     Sound pop_;
     std::array<Sound, kVoices> popVoices_;
     Sound chime_;
     int nextVoice_ = 0;
+    bool muted_ = false;
 };

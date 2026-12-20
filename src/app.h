@@ -67,6 +67,7 @@ private:
     float unit() const;            // the largest screen dimension, in pixels
     float pixelsPerFieldUnit() const;
     Button homeButton() const;
+    Button muteButton() const;
     Button freePlayButton() const;
     Button timedButton() const;
     Button replayButton() const;
