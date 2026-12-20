@@ -11,6 +11,9 @@ if(EMSCRIPTEN)
     # WebGL 2 (GLSL ES 3.00), the same shader language level as Android.
     set(PLATFORM "Web" CACHE STRING "" FORCE)
     set(OPENGL_VERSION "ES 3.0" CACHE STRING "" FORCE)
+elseif(ANDROID)
+    set(PLATFORM "Android" CACHE STRING "" FORCE)
+    set(OPENGL_VERSION "ES 3.0" CACHE STRING "" FORCE)
 endif()
 FetchContent_Declare(raylib
     GIT_REPOSITORY https://github.com/raysan5/raylib.git

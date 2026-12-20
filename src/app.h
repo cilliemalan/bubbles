@@ -25,6 +25,9 @@ public:
 
     void frame();
 
+    // Returns to the start screen. False if the game is already there.
+    bool back();
+
 private:
     enum class Screen { Start, Playing, GameOver };
 

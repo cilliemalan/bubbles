@@ -29,10 +29,20 @@ void saveBestScore(int score) {
 #include <filesystem>
 #include <fstream>
 
+#if defined(__ANDROID__)
+#include <android_native_app_glue.h>
+
+extern "C" struct android_app* GetAndroidApp(void);  // from raylib
+#endif
+
 namespace {
 
 std::filesystem::path bestScorePath() {
-#if defined(_WIN32)
+#if defined(__ANDROID__)
+    // The app's private files directory.
+    const char* base = GetAndroidApp()->activity->internalDataPath;
+    std::filesystem::path dir = base ? base : ".";
+#elif defined(_WIN32)
     const char* base = std::getenv("APPDATA");
     std::filesystem::path dir = base ? base : ".";
 #else

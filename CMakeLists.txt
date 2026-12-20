@@ -1,12 +1,12 @@
 cmake_minimum_required(VERSION 3.24)
-project(bubbles VERSION 0.1.0 LANGUAGES C CXX)
+project(bubbles VERSION 1.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-if(EMSCRIPTEN)
+if(EMSCRIPTEN OR ANDROID)
     set(BUBBLES_NATIVE OFF)
 else()
     set(BUBBLES_NATIVE ON)
@@ -30,7 +30,7 @@ add_library(rules STATIC
     src/rules/timer.cpp)
 target_include_directories(rules PUBLIC src)
 
-add_executable(bubbles
+set(BUBBLES_SOURCES
     src/app.cpp
     src/audio.cpp
     src/field.cpp
@@ -38,6 +38,18 @@ add_executable(bubbles
     src/main.cpp
     src/renderer.cpp
     src/storage.cpp)
+if(ANDROID)
+    # Android loads the game as a shared library from a NativeActivity.
+    # raylib's glue supplies the entry point and calls our main().
+    add_library(bubbles SHARED ${BUBBLES_SOURCES})
+    target_include_directories(bubbles PRIVATE
+        ${ANDROID_NDK}/sources/android/native_app_glue)
+    target_link_options(bubbles PRIVATE -u ANativeActivity_onCreate)
+    # raylib only asks for GLESv2; the ES 3 calls it makes live in GLESv3.
+    target_link_libraries(bubbles PRIVATE GLESv3)
+else()
+    add_executable(bubbles ${BUBBLES_SOURCES})
+endif()
 target_link_libraries(bubbles PRIVATE rules raylib box2d::box2d)
 if(NOT MSVC)
     target_compile_options(rules PRIVATE -Wall -Wextra)
@@ -53,6 +65,8 @@ if(EMSCRIPTEN)
         -sFULL_ES3=1)
     set_property(TARGET bubbles APPEND PROPERTY LINK_DEPENDS
         ${CMAKE_SOURCE_DIR}/web/shell.html)
+elseif(ANDROID)
+    # Gradle packs the assets into the APK (see android/app/build.gradle.kts).
 else()
     # The game looks for its assets next to the executable.
     # Copied on every build so edits to shaders and textures are picked up.

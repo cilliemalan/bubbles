@@ -89,6 +89,12 @@ void App::goToStart() {
     homeHold_ = 0.0f;
 }
 
+bool App::back() {
+    if (screen_ == Screen::Start) return false;
+    goToStart();
+    return true;
+}
+
 void App::start(rules::Mode mode) {
     screen_ = Screen::Playing;
     session_ = rules::Session(mode, nextSeed());

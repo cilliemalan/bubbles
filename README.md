@@ -7,7 +7,7 @@ Pop as many bubbles as you can!
 - **Free play** — no timer, no score, no game over. For young children.
 - **Timed mode** — pop bubbles to add time and score points. The faster you pop, the faster the bubbles come and the more each one is worth.
 
-Built with C++20, [raylib](https://www.raylib.com/) and [Box2D](https://box2d.org/). Runs on Linux, Windows and the web today; Android is planned.
+Built with C++20, [raylib](https://www.raylib.com/) and [Box2D](https://box2d.org/). Runs on Linux, Windows, Android and the web.
 
 ## Building
 
@@ -35,6 +35,18 @@ ctest --preset windows      # needs Wine
 ```
 
 This produces `build/windows/bubbles.exe`, which needs no extra DLLs. Ship it together with the `assets` folder next to it.
+
+### Android
+
+You need the Android SDK with NDK 28.2.13676358 and the API 35 platform, and a JDK 17 or newer. Point `ANDROID_HOME` at the SDK (or put `sdk.dir=...` in `android/local.properties`) and `JAVA_HOME` at the JDK; the one bundled with Android Studio works.
+
+```sh
+cd android
+./gradlew assembleDebug     # build android/app/build/outputs/apk/debug/app-debug.apk
+./gradlew installDebug      # build and install on a connected device or emulator
+```
+
+The APK holds the game for `arm64-v8a` (phones and tablets) and `x86_64` (the emulator). Gradle only packages it: the game is built by the same `CMakeLists.txt` as the other platforms, as a shared library that a `NativeActivity` loads. The app is landscape only, because raylib does not follow a change of screen size on Android.
 
 ### Web
 
@@ -70,6 +82,7 @@ The desktop build accepts a few options for checking the game without playing it
 | `tools/` | `make_assets`, which generates the textures |
 | `tests/` | Unit tests for the rules |
 | `web/` | The HTML page the web build is wrapped in |
+| `android/` | The Gradle project that packages the Android app |
 | `GLOSSARY.md` | The words this project uses, and what they mean |
 | `docs/adr/` | Decisions worth remembering |
 

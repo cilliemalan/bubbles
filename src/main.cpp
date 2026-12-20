@@ -48,9 +48,16 @@ Options parse(int argc, char** argv) {
 int main(int argc, char** argv) {
     const Options options = parse(argc, argv);
 
+#if defined(__ANDROID__)
+    // No multisampling: the Android emulator shows a black screen with it,
+    // and phone screens are dense enough to do without.
+    SetConfigFlags(FLAG_VSYNC_HINT);
+    InitWindow(0, 0, "Bubbles");  // the whole display
+#else
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT | FLAG_MSAA_4X_HINT);
     InitWindow(1280, 720, "Bubbles");
     SetWindowMinSize(320, 320);
+#endif
 
     {
         App app;
@@ -64,6 +71,10 @@ int main(int argc, char** argv) {
         bool saved = false;
         while (!WindowShouldClose() && !saved) {
             app.frame();
+#if defined(__ANDROID__)
+            // Back returns to the start screen, and leaves the game from there.
+            if (IsKeyPressed(KEY_BACK) && !app.back()) break;
+#endif
             if (!options.screenshot.empty() && GetTime() >= options.after) {
                 Image image = LoadImageFromScreen();
                 ExportImage(image, options.screenshot.c_str());

@@ -66,6 +66,8 @@ void setVec3(Shader shader, const char* name, Vector3 value) {
 std::string assetPath(const std::string& relative) {
 #if defined(__EMSCRIPTEN__)
     return "/assets/" + relative;
+#elif defined(__ANDROID__)
+    return relative;  // looked up inside the APK's assets
 #else
     return std::string(GetApplicationDirectory()) + "assets/" + relative;
 #endif
