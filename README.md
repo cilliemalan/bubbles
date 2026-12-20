@@ -46,6 +46,8 @@ cd android
 ./gradlew installDebug      # build and install on a connected device or emulator
 ```
 
+`./gradlew assembleRelease` builds the optimised APK. It is signed if `~/.android/bubbles-release.properties` (or the file `BUBBLES_KEYSTORE_PROPERTIES` points at) names a keystore; see `android/app/build.gradle.kts`.
+
 The APK holds the game for `arm64-v8a` (phones and tablets) and `x86_64` (the emulator). Gradle only packages it: the game is built by the same `CMakeLists.txt` as the other platforms, as a shared library that a `NativeActivity` loads. The app is landscape only, because raylib does not follow a change of screen size on Android.
 
 ### Web

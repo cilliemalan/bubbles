@@ -1,5 +1,21 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
+}
+
+// The release signing key is kept outside the repository. This file names it:
+//   storeFile=/path/to/keystore.jks
+//   storePassword=...
+//   keyAlias=...
+//   keyPassword=...
+// Without the file, release builds come out unsigned.
+val keystoreFile = file(
+    System.getenv("BUBBLES_KEYSTORE_PROPERTIES")
+        ?: "${System.getProperty("user.home")}/.android/bubbles-release.properties"
+)
+val keystore = Properties().apply {
+    if (keystoreFile.exists()) keystoreFile.inputStream().use { load(it) }
 }
 
 android {
@@ -22,6 +38,22 @@ android {
             cmake {
                 arguments += "-DANDROID_STL=c++_static"
                 targets += "bubbles"
+            }
+        }
+    }
+
+    if (keystoreFile.exists()) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(keystore.getProperty("storeFile"))
+                storePassword = keystore.getProperty("storePassword")
+                keyAlias = keystore.getProperty("keyAlias")
+                keyPassword = keystore.getProperty("keyPassword")
+            }
+        }
+        buildTypes {
+            getByName("release") {
+                signingConfig = signingConfigs.getByName("release")
             }
         }
     }
